@@ -278,28 +278,33 @@ private struct EventRow: View {
                 .frame(width: 3)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(timeText)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.textSecondary)
-                Text(event.title ?? "Untitled")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Theme.text)
-                    .lineLimit(expanded ? nil : 1)
-                if let location = event.location, !location.isEmpty {
-                    Text(location)
-                        .font(.system(size: 12))
+                // Only the header toggles the row. A tap gesture over the Join and
+                // Directions buttons, or the links in the details, takes their clicks.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(timeText)
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.textSecondary)
+                    Text(event.title ?? "Untitled")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Theme.text)
                         .lineLimit(expanded ? nil : 1)
+                    if let location = event.location, !location.isEmpty {
+                        Text(location)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.textSecondary)
+                            .lineLimit(expanded ? nil : 1)
+                    }
+                    if let trip, event.startDate > store.now {
+                        LeaveByBadge(trip: trip)
+                    }
                 }
-                if let trip, event.startDate > store.now {
-                    LeaveByBadge(trip: trip)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture { expanded.toggle() }
                 if expanded {
                     details
                 }
             }
-
-            Spacer(minLength: 0)
 
             VStack(alignment: .trailing, spacing: 4) {
                 if let meetingURL, !isPast {
@@ -318,8 +323,6 @@ private struct EventRow: View {
         }
         .padding(.vertical, 3)
         .opacity(isPast ? 0.5 : 1)
-        .contentShape(Rectangle())
-        .onTapGesture { expanded.toggle() }
     }
 
     @ViewBuilder
