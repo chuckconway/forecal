@@ -17,11 +17,17 @@ if [[ "${1:-}" == "--release" || "${1:-}" == "--appstore" ]]; then
     ./test.sh
     # Universal, for Apple silicon and Intel. `swift build --arch` would do this
     # in one step but needs full Xcode, so build each and join them with lipo.
-    swift build -c release --triple arm64-apple-macosx14.0
-    swift build -c release --triple x86_64-apple-macosx14.0
+    # Every triple builds into the same products folder (.build/out/Products/Release), so copy
+    # each binary out before the next build. Joining the old per-triple paths picked up stale builds.
+    for arch in arm64 x86_64; do
+        swift build -c release --triple "$arch-apple-macosx14.0"
+        BIN="$(swift build -c release --triple "$arch-apple-macosx14.0" --show-bin-path)/ForeCal"
+        [[ "$(lipo -archs "$BIN")" == "$arch" ]] || { echo "$BIN is not $arch" >&2; exit 1; }
+        cp "$BIN" ".build/ForeCal-$arch"
+    done
     BINARY=.build/ForeCal-universal
-    lipo -create -output "$BINARY" \
-        .build/arm64-apple-macosx/release/ForeCal .build/x86_64-apple-macosx/release/ForeCal
+    lipo -create -output "$BINARY" .build/ForeCal-arm64 .build/ForeCal-x86_64
+    [[ "$(lipo -archs "$BINARY")" == "x86_64 arm64" ]] || { echo "Not universal: $(lipo -archs "$BINARY")" >&2; exit 1; }
 else
     swift build -c release
     BINARY=.build/release/ForeCal
