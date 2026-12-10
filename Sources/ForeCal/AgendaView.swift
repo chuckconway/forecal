@@ -303,7 +303,7 @@ private struct EventRow: View {
 
             VStack(alignment: .trailing, spacing: 4) {
                 if let meetingURL, !isPast {
-                    Button("Join") { NSWorkspace.shared.open(meetingURL) }
+                    Button("Join") { MeetingLink.open(meetingURL) }
                         .buttonStyle(.borderedProminent)
                         .buttonBorderShape(.capsule)
                         .controlSize(.small)
