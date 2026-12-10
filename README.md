@@ -88,7 +88,7 @@ Chime, and GoToMeeting.
   calendar color.
 - Today's list has a now line with the time until your next event. Past events
   are dimmed.
-- Click an event to expand it: calendar, attendees, notes, and link.
+- Click an event's title to expand it: calendar, attendees, notes, and link.
 
 ### Your choices
 
